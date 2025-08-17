@@ -1,0 +1,70 @@
+<div class="card" style="width: 30rem;">
+    <img class="card-img-top" src="..." alt="Card image cap">
+    <div class="card-body">
+      <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+    </div>
+  </div>
+  
+
+
+
+
+
+  <?php
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+require 'phpmailer/src/Exception.php';
+require 'phpmailer/src/PHPMailer.php';
+require 'phpmailer/src/SMTP.php';
+
+try {
+    // Fetch doctor info from database
+    $info = $dao->getData('*', 'doc_table', 'docid=' . $_GET['id']);
+
+    // Get the necessary fields
+    $docname = $info[0]['docname'];
+    $rid = $info[0]['rid'];
+    $pass = $info[0]['pass'];
+    $email = $info[0]['email'];
+
+    // Create PHPMailer instance
+    $mail = new PHPMailer(true);
+
+    $mail->isSMTP();
+    $mail->SMTPDebug = 2; // Provides detailed debug output, showing all communication between your server and Gmail
+    $mail->Debugoutput = 'html'; // Show the output as HTML (can also use 'error_log' for logging to a file)
+
+    $mail->Host = 'smtp.gmail.com';
+    $mail->SMTPAuth = true;
+    $mail->Username = 'docname949@gmail.com'; // Your Gmail
+    $mail->Password = 'rdlk zhxh nxiv hcvd'; // Gmail App Password
+    // $mail->SMTPSecure = 'ssl';
+    // $mail->Port = 465;
+    $mail->SMTPSecure = 'tls'; // Use TLS encryption
+    $mail->Port = 587; // SMTP port for TLS
+
+
+
+    $mail->setFrom('docname949@gmail.com', 'Doctor Portal');
+    $mail->addAddress($email);
+
+    $mail->isHTML(true);
+    $mail->Subject = 'Your account has been created successfully';
+    $mail->Body = 'You can login using your register ID and password given below. Register ID: ' . $rid . ' and Password: ' . $pass;
+
+    // Send email
+    $mail->send();
+
+    echo "<script>alert('Sent Successfully'); document.location.href = 'docsendmail.php';</script>";
+} catch (Exception $e) {
+    echo 'Mailer Error: ' . $mail->ErrorInfo;
+}
+
+
+?>
+
+
+
+
+
